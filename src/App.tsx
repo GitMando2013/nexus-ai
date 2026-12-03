@@ -74,8 +74,8 @@ function App() {
   const [showInfo, setShowInfo] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [connectionError, setConnectionError] = useState('');
-  const [projects, setProjects] = useState<Project[]>(() => readLocal(PROJECTS_KEY, []));
-  const [knowledge, setKnowledge] = useState<KnowledgeItem[]>(() => readLocal(KNOWLEDGE_KEY, []));
+  const [projects, setProjects] = useState<Project[]>(() => readLocal<Project[]>(PROJECTS_KEY, []));
+  const [knowledge, setKnowledge] = useState<KnowledgeItem[]>(() => readLocal<KnowledgeItem[]>(KNOWLEDGE_KEY, []));
   const [selectedProjectId, setSelectedProjectId] = useState(() => readLocal<string>('nexus-workspace-selected-v1', ''));
   const [projectName, setProjectName] = useState('');
   const [projectKind, setProjectKind] = useState<ProjectKind>('General');
