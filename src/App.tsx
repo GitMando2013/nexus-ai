@@ -47,7 +47,7 @@ function App() {
     setActiveSection('Assistant');
     setConnectionError('');
     if (!API_BASE_URL) {
-      setConnectionError('The secure AI server is not configured yet. It must be deployed and its URL added as the GitHub Actions variable VITE_NEXUS_API_URL.');
+      setConnectionError('The free AI server is not configured yet. Deploy the Cloudflare Worker using worker/README.md, then add its URL as the GitHub Actions variable VITE_NEXUS_API_URL.');
       return;
     }
     setIsSending(true);
@@ -115,9 +115,9 @@ function App() {
         <div className="sidebar-bottom">
           <div className="usage-card">
             <div className="usage-top"><span>WORKSPACE STATUS</span><Activity size={14} /></div>
-            <div className="usage-title">{apiConfigured ? "GPT-6.2 Astra" : "Backend not configured"}</div>
+            <div className="usage-title">{apiConfigured ? "Gemma 4 · Free AI" : "Backend not configured"}</div>
             <div className="usage-bar"><span /></div>
-            <div className="usage-caption">{apiConfigured ? "Pro reasoning · endpoint configured" : "Waiting for secure server URL"}</div>
+            <div className="usage-caption">{apiConfigured ? "Cloudflare Free AI · endpoint configured" : "Waiting for secure server URL"}</div>
           </div>
           <button className="profile-row" onClick={() => changeSection('Settings')}>
             <div className="avatar">N</div>
@@ -142,7 +142,7 @@ function App() {
 
         {showInfo && (
           <div className="info-banner">
-            <div><strong>NEXUS AI workspace</strong><p>Messages are sent to the secure server only when its endpoint is configured. The API key stays on the server, never in this browser.</p></div>
+            <div><strong>NEXUS AI workspace</strong><p>Messages are sent to the secure server only when its endpoint is configured. No paid API key is needed; requests stop at the free daily limit.</p></div>
             <button className="icon-button" aria-label="Dismiss information" onClick={() => setShowInfo(false)}><X size={17} /></button>
           </div>
         )}
@@ -169,7 +169,7 @@ function App() {
                     aria-label="Message NEXUS AI"
                   />
                   <div className="prompt-actions">
-                    <div className="prompt-tools"><button className="tool-button" title="File uploads are not connected yet" disabled><Paperclip size={16} /><span>Attach</span></button><span className="tool-separator" /><span className="model-label"><span className="model-dot" /> {apiConfigured ? "GPT-6.2 Astra · Pro" : "Secure AI server not set"} <ChevronDown size={13} /></span></div>
+                    <div className="prompt-tools"><button className="tool-button" title="File uploads are not connected yet" disabled><Paperclip size={16} /><span>Attach</span></button><span className="tool-separator" /><span className="model-label"><span className="model-dot" /> {apiConfigured ? "Gemma 4 · Free AI · Pro" : "Secure AI server not set"} <ChevronDown size={13} /></span></div>
                     <button className="send-button" onClick={sendMessage} disabled={!prompt.trim() || isSending} aria-label="Send message"><ArrowUp size={18} /></button>
                   </div>
                 </div>
