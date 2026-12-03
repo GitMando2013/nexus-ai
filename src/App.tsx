@@ -9,6 +9,9 @@ import {
 type Section = 'Assistant' | 'Projects' | 'Website Studio' | 'App Studio' | 'Knowledge' | 'Settings';
 type ChatMessage = { role: 'user' | 'assistant'; text: string };
 
+const API_BASE_URL = (import.meta.env.VITE_NEXUS_API_URL as string | undefined)?.trim() ?? '';
+const apiConfigured = API_BASE_URL.length > 0;
+
 const navItems: { label: Section; icon: typeof MessageSquare; note?: string }[] = [
   { label: 'Assistant', icon: MessageSquare },
   { label: 'Projects', icon: FolderKanban },
@@ -31,17 +34,38 @@ function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [connectionError, setConnectionError] = useState('');
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     const clean = prompt.trim();
-    if (!clean) return;
-    setMessages((current) => [
-      ...current,
-      { role: 'user', text: clean },
-      { role: 'assistant', text: 'This is the NEXUS AI interface preview. The chat layout is working, but the AI model and secure backend have not been connected yet. The next development milestone is to connect the backend without exposing API keys in the browser.' },
-    ]);
+    if (!clean || isSending) return;
+    const userMessage: ChatMessage = { role: 'user', text: clean };
+    const history = [...messages, userMessage].slice(-12).map(({ role, text }) => ({ role, content: text }));
+    setMessages((current) => [...current, userMessage]);
     setPrompt('');
     setActiveSection('Assistant');
+    setConnectionError('');
+    if (!API_BASE_URL) {
+      setConnectionError('The secure AI server is not configured yet. It must be deployed and its URL added as the GitHub Actions variable VITE_NEXUS_API_URL.');
+      return;
+    }
+    setIsSending(true);
+    try {
+      const response = await fetch(API_BASE_URL.replace(/\/+$/, '') + '/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+      });
+      const payload: { reply?: string; error?: string } = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'The AI server returned error ' + response.status + '.');
+      if (!payload.reply) throw new Error('The AI server returned an empty response. Please try again.');
+      setMessages((current) => [...current, { role: 'assistant', text: payload.reply! }]);
+    } catch (error) {
+      setConnectionError(error instanceof Error ? error.message : 'Could not connect to the NEXUS AI server.');
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const chooseSuggestion = (value: string) => {
@@ -91,9 +115,9 @@ function App() {
         <div className="sidebar-bottom">
           <div className="usage-card">
             <div className="usage-top"><span>WORKSPACE STATUS</span><Activity size={14} /></div>
-            <div className="usage-title">Prototype environment</div>
+            <div className="usage-title">{apiConfigured ? "GPT-6.2 Astra" : "Backend not configured"}</div>
             <div className="usage-bar"><span /></div>
-            <div className="usage-caption">AI engine not connected</div>
+            <div className="usage-caption">{apiConfigured ? "Pro reasoning · endpoint configured" : "Waiting for secure server URL"}</div>
           </div>
           <button className="profile-row" onClick={() => changeSection('Settings')}>
             <div className="avatar">N</div>
@@ -112,13 +136,13 @@ function App() {
           <div className="topbar-right">
             <button className="help-link" onClick={() => setShowInfo(!showInfo)}><CircleHelp size={16} /> <span>How it works</span></button>
             <div className="top-divider" />
-            <div className="preview-pill"><span className="status-dot" /> Preview mode</div>
+            <div className="preview-pill"><span className={apiConfigured ? "status-dot" : "status-dot status-dot-warning"} /> {apiConfigured ? "AI endpoint configured" : "Backend setup needed"}</div>
           </div>
         </header>
 
         {showInfo && (
           <div className="info-banner">
-            <div><strong>You're viewing the first interface prototype.</strong><p>It demonstrates the layout and navigation. No messages are sent to an AI service yet.</p></div>
+            <div><strong>NEXUS AI workspace</strong><p>Messages are sent to the secure server only when its endpoint is configured. The API key stays on the server, never in this browser.</p></div>
             <button className="icon-button" aria-label="Dismiss information" onClick={() => setShowInfo(false)}><X size={17} /></button>
           </div>
         )}
@@ -145,8 +169,8 @@ function App() {
                     aria-label="Message NEXUS AI"
                   />
                   <div className="prompt-actions">
-                    <div className="prompt-tools"><button className="tool-button" title="File uploads are not connected yet" disabled><Paperclip size={16} /><span>Attach</span></button><span className="tool-separator" /><span className="model-label"><span className="model-dot" /> Model not connected <ChevronDown size={13} /></span></div>
-                    <button className="send-button" onClick={sendMessage} disabled={!prompt.trim()} aria-label="Send message"><ArrowUp size={18} /></button>
+                    <div className="prompt-tools"><button className="tool-button" title="File uploads are not connected yet" disabled><Paperclip size={16} /><span>Attach</span></button><span className="tool-separator" /><span className="model-label"><span className="model-dot" /> {apiConfigured ? "GPT-6.2 Astra · Pro" : "Secure AI server not set"} <ChevronDown size={13} /></span></div>
+                    <button className="send-button" onClick={sendMessage} disabled={!prompt.trim() || isSending} aria-label="Send message"><ArrowUp size={18} /></button>
                   </div>
                 </div>
                 <div className="suggestion-heading"><span>GET STARTED</span><span className="suggestion-hint">Choose a starting point</span></div>
@@ -171,10 +195,17 @@ function App() {
                       <div className="message-body"><span className="message-author">{message.role === 'assistant' ? 'NEXUS AI' : 'YOU'}</span><p>{message.text}</p></div>
                     </div>
                   ))}
+                  {isSending && (
+                    <div className="message-row assistant" aria-live="polite">
+                      <div className="message-avatar ai-avatar"><Sparkles size={15} /></div>
+                      <div className="message-body"><span className="message-author">NEXUS AI · THINKING</span><p>Working through your request...</p></div>
+                    </div>
+                  )}
+                  {connectionError && <div className="connection-error" role="alert">{connectionError}</div>}
                 </div>
                 <div className="conversation-compose">
                   <textarea className="prompt-input compact-input" rows={2} placeholder="Write another message..." value={prompt} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} />
-                  <button className="send-button" onClick={sendMessage} disabled={!prompt.trim()} aria-label="Send message"><ArrowUp size={18} /></button>
+                  <button className="send-button" onClick={sendMessage} disabled={!prompt.trim() || isSending} aria-label="Send message"><ArrowUp size={18} /></button>
                 </div>
               </div>
             )}
