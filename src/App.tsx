@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   Activity, ArrowDown, ArrowUp, Bot, Boxes, Check, ChevronRight, CircleHelp,
   Code2, Command, Download, FileText, FolderKanban, Globe2,
@@ -137,7 +137,17 @@ function App() {
 
   const openProject = (project: Project) => {
     setSelectedProjectId(project.id);
-    setActiveSection(project.kind === 'Website' ? 'Website Studio' : project.kind === 'Mobile app' ? 'App Studio' : 'Projects');
+    if (project.kind === 'Website') {
+      setWebsiteName(project.name);
+      setWebsiteGoal(project.description);
+      setActiveSection('Website Studio');
+    } else if (project.kind === 'Mobile app') {
+      setAppName(project.name);
+      setAppPurpose(project.description);
+      setActiveSection('App Studio');
+    } else {
+      setActiveSection('Projects');
+    }
   };
 
   const deleteProject = (id: string) => {
