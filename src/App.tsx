@@ -1,7 +1,7 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   Activity, ArrowDown, ArrowUp, Bot, Boxes, Check, ChevronRight, CircleHelp,
-  Code2, Command, Download, ExternalLink, FileText, FolderKanban, Globe2,
+  Code2, Command, Download, FileText, FolderKanban, Globe2,
   Layers3, Menu, MessageSquare, MoreHorizontal, Plus, Search, Settings2,
   ShieldCheck, Smartphone, Sparkles, Trash2, X, Zap,
 } from 'lucide-react';
@@ -582,7 +582,7 @@ function App() {
   );
 }
 
-function EmptyState({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+function EmptyState({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
   return <div className="empty-state"><div className="empty-state-icon">{icon}</div><strong>{title}</strong><p>{text}</p></div>;
 }
 
