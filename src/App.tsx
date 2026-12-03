@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, ArrowDown, ArrowUp, Bot, Boxes, Check, ChevronRight, CircleHelp,
+  Activity, ArrowUp, Bot, Boxes, Check, ChevronRight, CircleHelp,
   Code2, Command, Download, FileText, FolderKanban, Globe2,
   Layers3, Menu, MessageSquare, MoreHorizontal, Plus, Search, Settings2,
   ShieldCheck, Smartphone, Sparkles, Trash2, X, Zap,
